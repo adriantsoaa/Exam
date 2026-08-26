@@ -1,7 +1,5 @@
 # Registre des sources pour le RAG
 
-# Registre des sources pour le RAG
-
 ## 1. Objet
 
 Ce document constitue le **registre des sources de connaissances destinées à alimenter le RAG** (Retrieval-Augmented Generation).
@@ -21,7 +19,7 @@ Le registre décrit les sources fournies, leur contenu, leur rôle dans la base 
 | `SRC-005` | `https://ispm-edu.com/ispmdixit.php` | Source institutionnelle | Web | Informations institutionnelles / présentation | Moyenne |
 | `SRC-006` | `https://ispm-edu.com/inscription.php` | Source institutionnelle | Web | Informations liées à l'inscription | Haute |
 | `SRC-007` | `https://www.edm-talent.com/universites-informatiques-madagascar/ispm.html` | Source externe | Web | Informations externes complémentaires sur l'ISPM | Moyenne |
-| `SRC-008` | `profils_filieres.json` | Référentiel d'orientation | JSON | Caractérisation détaillée des filières (intitulés, bacs, compétences, intérêts, environnement, débouchés) | Haute |
+| `SRC-008` | `parcours_catalogue.json` | Référentiel d'orientation | JSON | Caractérisation détaillée des filières (intitulés, bacs, compétences, intérêts, environnement, débouchés) | Haute |
 
 ## 3. Description détaillée des sources
 
@@ -145,7 +143,7 @@ Cette source ne doit pas automatiquement remplacer une information contradictoir
 
 ---
 
-### SRC-008 — profils_filieres.json
+### SRC-008 — parcours_catalogue.json
 
 **Nature :** référentiel de caractérisation des filières et d'aide à l'orientation des étudiants. 
 
