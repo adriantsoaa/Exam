@@ -1,4 +1,4 @@
-from app.schemas.profile import StudentProfile
+from app.schemas.profile import ProfileRequest
 
 
 class ProfileService:
@@ -8,8 +8,8 @@ class ProfileService:
 
     def validate_profile(
         self,
-        profile: StudentProfile,
-    ) -> StudentProfile:
+        profile: ProfileRequest,
+    ) -> ProfileRequest:
         """
         Valide et normalise le profil utilisateur.
 

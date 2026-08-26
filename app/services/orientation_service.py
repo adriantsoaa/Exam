@@ -1,34 +1,18 @@
-from app.schemas.orientation import (
-    OrientationRequest,
-    OrientationResponse,
-)
+from app.services.ml_service import ml_service
 
 
 class OrientationService:
-    """
-    Orchestration du processus d'orientation.
-    """
 
-    def recommend(
-        self,
-        request: OrientationRequest,
-    ) -> OrientationResponse:
-        """
-        Génère une recommandation d'orientation.
+    def recommend(self, profile: dict, top_k: int = 3):
 
-        Les composants ML, règles, RAG et agent
-        seront intégrés progressivement.
-        """
-
-        return OrientationResponse(
-            recommendations=[],
-            confidence=None,
-            uncertainty=(
-                "Le moteur de recommandation "
-                "n'est pas encore activé."
-            ),
-            missing_information=[],
+        ml_result = ml_service.predict_top_k(
+            profile,
+            top_k=top_k
         )
+
+        return {
+            "recommendations": ml_result,
+        }
 
 
 orientation_service = OrientationService()

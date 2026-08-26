@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 from app.schemas.common import Source
-from app.schemas.profile import StudentProfile
+from app.schemas.profile import ProfileRequest
 
 
 class ChatRequest(BaseModel):
@@ -12,7 +12,7 @@ class ChatRequest(BaseModel):
 
     session_id: str | None = None
 
-    profile: StudentProfile | None = None
+    profile: ProfileRequest | None = None
 
 
 class ChatResponse(BaseModel):

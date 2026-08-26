@@ -1,49 +1,78 @@
 from pydantic import BaseModel, Field
 
 
-class AcademicResult(BaseModel):
-    subject: str
-    grade: float | None = Field(
+class ProfileRequest(BaseModel):
+    """
+    Profil candidat correspondant exactement
+    aux variables attendues par le modèle ML.
+    """
+
+    serie_bac: str | None = None
+
+    note_mathematiques: float | None = Field(
         default=None,
         ge=0,
         le=20,
     )
 
+    note_physique_chimie: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
 
-class StudentProfile(BaseModel):
-    """
-    Profil déclaré explicitement par l'utilisateur.
+    note_svt_biologie: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
 
-    Aucune caractéristique psychologique n'est déduite
-    automatiquement à partir des messages.
-    """
+    note_francais: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
 
-    preferred_subjects: list[str] = Field(default_factory=list)
+    note_anglais: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
 
-    academic_results: list[AcademicResult] = Field(
+    note_histoire_geo: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
+
+    note_economie_gestion: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
+
+    note_informatique_nsi: float | None = Field(
+        default=None,
+        ge=0,
+        le=20,
+    )
+
+    matieres_preferees: list[str] = Field(
         default_factory=list
     )
 
-    skills: list[str] = Field(
+    competences_declarees: list[str] = Field(
         default_factory=list
     )
 
-    interests: list[str] = Field(
+    centres_interet: list[str] = Field(
         default_factory=list
     )
 
-    projects: list[str] = Field(
+    activites_projets: list[str] = Field(
         default_factory=list
     )
 
-    career_preferences: list[str] = Field(
-        default_factory=list
-    )
+    preference_professionnelle: str | None = None
 
-    work_environment: list[str] = Field(
-        default_factory=list
-    )
-
-    additional_constraints: list[str] = Field(
-        default_factory=list
-    )
+    environnement_travail_souhaite: str | None = None
