@@ -1,48 +1,53 @@
 from app.services.ml_service import ml_service
 
 
-profil_test = {
-    "note_mathematiques": 16.0,
-    "note_physique_chimie": 15.0,
-    "note_svt_biologie": 9.0,
-    "note_francais": 12.0,
-    "note_anglais": 11.0,
-    "note_histoire_geo": 8.0,
-    "note_economie_gestion": 12.0,
-    "note_informatique_nsi": 15.0,
+profile = {
+    "serie_bac": "C",
 
-    "serie_bac": "S",
+    "note_mathematiques": 16,
+    "note_physique_chimie": 15,
+    "note_svt_biologie": 11,
+    "note_francais": 13,
+    "note_anglais": 14,
+    "note_histoire_geo": 12,
+    "note_economie_gestion": 10,
+    "note_informatique_nsi": 17,
 
     "matieres_preferees": [
-        "Mathematiques",
-        "Informatique_NSI",
+        "Maths",
+        "Physique",
+        "Informatique"
     ],
 
     "competences_declarees": [
-        "programmation",
-        "resolution_de_problemes",
+        "Programmation",
+        "Résolution de problèmes",
+        "Travail en équipe"
     ],
 
     "centres_interet": [
-        "intelligence_artificielle",
-        "nouvelles_technologies",
+        "Intelligence artificielle",
+        "Nouvelles technologies"
     ],
 
     "activites_projets": [
         "Projet informatique personnel",
+        "Participation à un hackathon"
     ],
 
-    "preference_professionnelle": (
-        "Creer sa propre entreprise"
-    ),
+    "preference_professionnelle": "Grande entreprise",
 
     "environnement_travail_souhaite": "bureau",
 }
 
 
 result = ml_service.predict_top_k(
-    profil_test,
-    top_k=3
+    profile,
+    top_k=3,
 )
 
+print()
+print("======================================")
+print("RESULTAT")
+print("======================================")
 print(result)
