@@ -4,6 +4,9 @@ from app.schemas.formation import (
     FormationDetail,
     FormationSummary,
 )
+from app.services.formation_service import (
+    formation_service,
+)
 
 
 router = APIRouter(
@@ -17,14 +20,8 @@ router = APIRouter(
     response_model=list[FormationSummary],
 )
 def list_formations() -> list[FormationSummary]:
-    """
-    Retourne la liste des formations disponibles.
 
-    Les données réelles seront branchées au repository
-    dans une prochaine étape.
-    """
-
-    return []
+    return formation_service.list_formations()
 
 
 @router.get(
@@ -34,21 +31,7 @@ def list_formations() -> list[FormationSummary]:
 def get_formation(
     formation_id: str,
 ) -> FormationDetail:
-    """
-    Retourne les informations détaillées d'une formation.
 
-    Implémentation temporaire.
-    """
-
-    return FormationDetail(
-        id=formation_id,
-        name="Formation non encore chargée",
-        mention=None,
-        level=None,
-        diploma=None,
-        subjects=[],
-        skills=[],
-        prerequisites=[],
-        career_opportunities=[],
-        sources=[],
+    return formation_service.get_formation(
+        formation_id
     )

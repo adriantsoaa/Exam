@@ -4,6 +4,9 @@ from app.schemas.orientation import (
     OrientationRequest,
     OrientationResponse,
 )
+from app.services.orientation_service import (
+    orientation_service,
+)
 
 
 router = APIRouter(
@@ -19,19 +22,5 @@ router = APIRouter(
 def recommend(
     request: OrientationRequest,
 ) -> OrientationResponse:
-    """
-    Endpoint de recommandation d'orientation.
 
-    Le modèle ML et les règles d'orientation
-    seront intégrés ultérieurement.
-    """
-
-    return OrientationResponse(
-        recommendations=[],
-        confidence=None,
-        uncertainty=(
-            "La recommandation automatique n'est pas encore "
-            "activée. Le modèle ML sera intégré ultérieurement."
-        ),
-        missing_information=[],
-    )
+    return orientation_service.recommend(request)
