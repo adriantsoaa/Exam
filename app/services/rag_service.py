@@ -475,17 +475,18 @@ class RAGService:
         results: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         """
-        Transforme les métadonnées FAISS en objets
-        compatibles avec le schema Source du backend.
+        Transforme les métadonnées FAISS en sources propres
+        et présentables par l'API.
+
+        Le chemin absolu des fichiers n'est jamais exposé
+        au frontend.
         """
 
         sources: list[dict[str, Any]] = []
 
-        consulted_at = (
-            datetime.now(
-                timezone.utc
-            ).isoformat()
-        )
+        consulted_at = datetime.now(
+            timezone.utc
+        ).isoformat()
 
         seen: set[str] = set()
 
@@ -493,19 +494,19 @@ class RAGService:
             results,
             start=1,
         ):
-
             metadata = result.get(
                 "metadata",
                 {},
-            )
+            ) or {}
 
             # ------------------------------------------------
-            # Chemin / nom de la source
+            # Identification de la source
             # ------------------------------------------------
 
             source_path = (
                 metadata.get("source")
                 or metadata.get("file_name")
+                or metadata.get("title")
                 or "Source inconnue"
             )
 
@@ -513,15 +514,31 @@ class RAGService:
                 source_path
             )
 
+            # ------------------------------------------------
+            # Nom propre de la source
+            # ------------------------------------------------
+
             source_name = Path(
                 source_path_str
             ).stem
+
+            # Remplace les underscores par des espaces
+            source_name = source_name.replace(
+                "_",
+                " ",
+            )
+
+            # Nettoyage supplémentaire
+            source_name = source_name.strip()
+
+            if not source_name:
+                source_name = "Source inconnue"
 
             # ------------------------------------------------
             # Évite les doublons
             # ------------------------------------------------
 
-            source_key = source_path_str
+            source_key = source_path_str.lower()
 
             if source_key in seen:
                 continue
@@ -531,7 +548,7 @@ class RAGService:
             )
 
             # ------------------------------------------------
-            # Extrait du contenu
+            # Contenu
             # ------------------------------------------------
 
             content = (
@@ -542,13 +559,91 @@ class RAGService:
                 or ""
             )
 
-            excerpt = content[:500]
-
-            if len(content) > 500:
-                excerpt += "..."
+            content = str(
+                content
+            ).strip()
 
             # ------------------------------------------------
-            # Source
+            # Nettoyage de l'extrait
+            # ------------------------------------------------
+
+            excerpt = content
+
+            # Supprime les échappements Markdown inutiles
+            excerpt = excerpt.replace(
+                "\\###",
+                "###",
+            )
+
+            excerpt = excerpt.replace(
+                "\\##",
+                "##",
+            )
+
+            excerpt = excerpt.replace(
+                "\\#",
+                "#",
+            )
+
+            excerpt = excerpt.replace(
+                "\\-",
+                "-",
+            )
+
+            excerpt = excerpt.replace(
+                "\\*\\*",
+                "**",
+            )
+
+            excerpt = excerpt.replace(
+                "\\*",
+                "*",
+            )
+
+            # Réduit les séparateurs Markdown excessifs
+            excerpt = excerpt.replace(
+                "---",
+                "",
+            )
+
+            # Nettoie les espaces multiples
+            lines = [
+                line.strip()
+                for line in excerpt.splitlines()
+            ]
+
+            lines = [
+                line
+                for line in lines
+                if line
+            ]
+
+            excerpt = "\n".join(
+                lines
+            )
+
+            # Limite la taille de l'extrait
+            if len(excerpt) > 500:
+                excerpt = (
+                    excerpt[:500].rstrip()
+                    + "..."
+                )
+
+            # ------------------------------------------------
+            # URL
+            # ------------------------------------------------
+
+            url = metadata.get(
+                "url"
+            )
+
+            if url:
+                url = str(
+                    url
+                ).strip()
+
+            # ------------------------------------------------
+            # Source finale
             # ------------------------------------------------
 
             sources.append(
@@ -556,9 +651,7 @@ class RAGService:
                     "id": f"rag-source-{index}",
                     "name": source_name,
                     "title": source_name,
-                    "url": metadata.get(
-                        "url"
-                    ),
+                    "url": url,
                     "source_type": (
                         metadata.get(
                             "source_type"
@@ -571,7 +664,6 @@ class RAGService:
             )
 
         return sources
-
 
     # ========================================================
     # PROMPT RAG
