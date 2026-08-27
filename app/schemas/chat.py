@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from app.schemas.common import Source
@@ -16,6 +18,12 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
+    type: Literal[
+        "answer",
+        "formrequest",
+        "recommendation",
+    ]
+
     message: str
 
     session_id: str
