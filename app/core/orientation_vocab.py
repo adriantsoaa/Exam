@@ -3,9 +3,12 @@ Vocabulaire et normalisation des valeurs reçues par l'API
 pour le système d'orientation ML.
 
 IMPORTANT :
-- Le frontend utilise des valeurs simples et stables.
-- Le modèle ML utilise son propre vocabulaire interne.
-- La conversion API -> vocabulaire ML est effectuée côté backend.
+- Le frontend peut utiliser des valeurs simples et stables.
+- Le modèle ML possède son propre vocabulaire.
+- La conversion API -> vocabulaire ML est effectuée ici.
+- Une valeur inconnue n'est jamais inventée : elle devient None
+  pour les variables catégorielles ou est ignorée pour les
+  variables multi-label.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ def normalize_text(value: Any) -> str:
     """
     Normalise une chaîne pour faciliter les comparaisons.
 
-    Exemple :
+    Exemples :
         "Résolution de problèmes"
         -> "resolution de problemes"
 
@@ -38,6 +41,7 @@ def normalize_text(value: Any) -> str:
 
     # Suppression des accents
     text = unicodedata.normalize("NFD", text)
+
     text = "".join(
         char
         for char in text
@@ -49,12 +53,48 @@ def normalize_text(value: Any) -> str:
     text = text.replace("-", " ")
 
     # Suppression des caractères non alphanumériques
-    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    text = re.sub(
+        r"[^a-z0-9\s]",
+        " ",
+        text,
+    )
 
     # Espaces multiples
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(
+        r"\s+",
+        " ",
+        text,
+    )
 
     return text.strip()
+
+
+# ============================================================
+# ALIAS DES SERIES BAC
+# ============================================================
+
+BAC_SERIES_ALIASES = {
+    "a2": "A2",
+    "serie a2": "A2",
+
+    "c": "C",
+    "serie c": "C",
+
+    "d": "D",
+    "serie d": "D",
+
+    "s": "S",
+    "serie s": "S",
+
+    "techniques agricoles": "Techniques_agricoles",
+    "technique agricole": "Techniques_agricoles",
+    "technique": "Techniques_agricoles",
+
+    "toute serie": "Toute_serie",
+    "toutes series": "Toute_serie",
+    "toutes les series": "Toute_serie",
+    "toutes serie": "Toute_serie",
+}
 
 
 # ============================================================
@@ -63,11 +103,12 @@ def normalize_text(value: Any) -> str:
 
 SUBJECT_ALIASES = {
     "mathematiques": "Mathematiques",
-    "maths": "Mathematiques",
     "mathematique": "Mathematiques",
+    "maths": "Mathematiques",
+    "math": "Mathematiques",
 
     "physique": "Physique_Chimie",
-    "physique chimie": "Physique_Chimie",
+    "chimie": "Physique_Chimie",
     "physique chimie": "Physique_Chimie",
 
     "svt": "SVT_Biologie",
@@ -81,7 +122,6 @@ SUBJECT_ALIASES = {
 
     "histoire geo": "Histoire_Geo",
     "histoire geographie": "Histoire_Geo",
-    "histoire géographie": "Histoire_Geo",
 
     "economie": "Economie_Gestion",
     "gestion": "Economie_Gestion",
@@ -104,17 +144,65 @@ SKILL_ALIASES = {
     "analyse de donnees": "analyse_de_donnees",
     "analyse donnees": "analyse_de_donnees",
     "data analyse": "analyse_de_donnees",
-
-    "resolution de problemes": "resolution_de_problemes",
-    "resolution problemes": "resolution_de_problemes",
-    "resoudre des problemes": "resolution_de_problemes",
+    "data analysis": "analyse_de_donnees",
 
     "communication": "communication",
 
+    "creativite": "creativite",
+
+    "dessin technique": "dessin_technique",
+
+    "esprit analyse financiere": (
+        "esprit_d_analyse_financiere"
+    ),
+    "esprit d analyse financiere": (
+        "esprit_d_analyse_financiere"
+    ),
+
+    "expression orale": "expression_orale",
+
+    "gestion de projet": "gestion_de_projet",
+
+    "gout du terrain": "gout_du_terrain",
+
+    "langues etrangeres": "langues_etrangeres",
+
+    "leadership": "leadership",
+
+    "manipulation laboratoire": (
+        "manipulation_de_laboratoire"
+    ),
+    "manipulation de laboratoire": (
+        "manipulation_de_laboratoire"
+    ),
+
+    "negociation": "negociation",
+
+    "resolution de problemes": (
+        "resolution_de_problemes"
+    ),
+    "resolution problemes": (
+        "resolution_de_problemes"
+    ),
+    "resoudre des problemes": (
+        "resolution_de_problemes"
+    ),
+
+    "rigueur scientifique": "rigueur_scientifique",
+
+    "sens commercial": "sens_commercial",
+
+    "sens organisation": "sens_de_l_organisation",
+    "sens de organisation": "sens_de_l_organisation",
+
+    "sensibilite environnementale": (
+        "sensibilite_environnementale"
+    ),
+
+    "service client": "service_client",
+
     "travail equipe": "travail_d_equipe",
     "travail en equipe": "travail_d_equipe",
-
-    "creativite": "creativite",
 }
 
 
@@ -123,23 +211,59 @@ SKILL_ALIASES = {
 # ============================================================
 
 INTEREST_ALIASES = {
-    "informatique": "nouvelles_technologies",
+    "actualite economique": "actualite_economique",
 
-    "technologie": "nouvelles_technologies",
-    "technologies": "nouvelles_technologies",
-    "nouvelles technologies": "nouvelles_technologies",
+    "agriculture": "agriculture",
 
-    "intelligence artificielle": "intelligence_artificielle",
-    "ia": "intelligence_artificielle",
+    "architecture design": "architecture_design",
 
-    "programmation": "programmation",
+    "art creation": "art_et_creation",
+    "art et creation": "art_et_creation",
+
+    "cuisine": "cuisine",
+
+    "droit justice": "droit_justice",
+
+    "electronique": "electronique",
 
     "entrepreneuriat": "entrepreneuriat",
+    "entreprise": "entrepreneuriat",
+
+    "finance": "finance",
+
+    "intelligence artificielle": (
+        "intelligence_artificielle"
+    ),
+    "ia": "intelligence_artificielle",
+
+    "jeux video": "jeux_video",
+
+    "mecanique bricolage": (
+        "mecanique_bricolage"
+    ),
+
+    "nature environnement": (
+        "nature_environnement"
+    ),
+
+    "informatique": "nouvelles_technologies",
+    "technologie": "nouvelles_technologies",
+    "technologies": "nouvelles_technologies",
+    "nouvelles technologies": (
+        "nouvelles_technologies"
+    ),
+
+    "reseaux sociaux": "reseaux_sociaux",
+
+    "sante": "sante",
 
     "sciences": "sciences",
 
-    "mathematiques": "mathematiques",
-    "mathematiques": "mathematiques",
+    "sport": "sport",
+
+    "tourisme culture": "tourisme_culture",
+
+    "voyage": "voyage",
 }
 
 
@@ -148,16 +272,74 @@ INTEREST_ALIASES = {
 # ============================================================
 
 PROJECT_ALIASES = {
-    "developpement application": "Projet informatique personnel",
-    "developpement d application": "Projet informatique personnel",
-    "developpement application informatique": "Projet informatique personnel",
-    "projet informatique": "Projet informatique personnel",
-    "projet informatique personnel": "Projet informatique personnel",
+    "aucune activite extrascolaire notable":
+        "Aucune activite extrascolaire notable",
 
-    "hackathon": "Participation a un hackathon",
-    "participation a un hackathon": "Participation a un hackathon",
+    "aucune activite":
+        "Aucune activite extrascolaire notable",
 
-    "projet personnel": "Projet informatique personnel",
+    "benevolat associatif":
+        "Benevolat associatif",
+
+    "club robotique electronique":
+        "Club de robotique ou d'electronique",
+
+    "club de robotique ou d electronique":
+        "Club de robotique ou d'electronique",
+
+    "concours scientifique olympiade":
+        "Concours scientifique ou olympiade",
+
+    "creation petite activite commerciale":
+        "Creation d'une petite activite commerciale",
+
+    "creation d une petite activite commerciale":
+        "Creation d'une petite activite commerciale",
+
+    "job ete restauration hotellerie":
+        "Job d'ete en restauration ou hotellerie",
+
+    "job d ete en restauration ou hotellerie":
+        "Job d'ete en restauration ou hotellerie",
+
+    "participation club debat droit":
+        "Participation a un club de debat ou de droit",
+
+    "participation a un club de debat ou de droit":
+        "Participation a un club de debat ou de droit",
+
+    "hackathon":
+        "Participation a un hackathon",
+
+    "participation hackathon":
+        "Participation a un hackathon",
+
+    "participation a un hackathon":
+        "Participation a un hackathon",
+
+    "projet construction maquette":
+        "Projet de construction ou maquette",
+
+    "projet informatique":
+        "Projet informatique personnel",
+
+    "projet informatique personnel":
+        "Projet informatique personnel",
+
+    "projet personnel":
+        "Projet informatique personnel",
+
+    "stage entreprise":
+        "Stage en entreprise",
+
+    "stage en exploitation agricole":
+        "Stage en exploitation agricole",
+
+    "stage laboratoire":
+        "Stage en laboratoire",
+
+    "voyage linguistique":
+        "Voyage linguistique",
 }
 
 
@@ -165,27 +347,57 @@ PROJECT_ALIASES = {
 # ALIAS DES PREFERENCES PROFESSIONNELLES
 # ============================================================
 
-# ATTENTION :
-# Ces valeurs sont des alias métier/API.
-#
-# Elles ne seront utilisées que si la valeur cible existe
-# réellement dans les classes du modèle.
-#
-# Pour "informatique", nous ne faisons volontairement PAS
-# d'invention du type :
-#
-#     informatique -> "Poursuivre en recherche ou en doctorat"
-#
-# car ce serait une correspondance arbitraire.
-
 PROFESSIONAL_PREFERENCE_ALIASES = {
-    "recherche": "Poursuivre en recherche ou en doctorat",
-    "doctorat": "Poursuivre en recherche ou en doctorat",
-    "recherche doctorat": "Poursuivre en recherche ou en doctorat",
+    "grande entreprise":
+        "Travailler dans une grande entreprise",
 
-    "grande entreprise": "Travailler dans une grande entreprise",
+    "entreprise":
+        "Travailler dans une grande entreprise",
 
-    "entreprise": "Travailler dans une grande entreprise",
+    "creer sa propre entreprise":
+        "Creer sa propre entreprise",
+
+    "creer entreprise":
+        "Creer sa propre entreprise",
+
+    "entrepreneuriat":
+        "Creer sa propre entreprise",
+
+    "fonction publique":
+        "Travailler dans la fonction publique",
+
+    "public":
+        "Travailler dans la fonction publique",
+
+    "international":
+        "Travailler a l'international",
+
+    "travailler international":
+        "Travailler a l'international",
+
+    "ong":
+        "Travailler dans une ONG ou une structure a impact social",
+
+    "impact social":
+        "Travailler dans une ONG ou une structure a impact social",
+
+    "recherche":
+        "Poursuivre en recherche ou en doctorat",
+
+    "doctorat":
+        "Poursuivre en recherche ou en doctorat",
+
+    "recherche doctorat":
+        "Poursuivre en recherche ou en doctorat",
+
+    "pas encore de preference claire":
+        "Pas encore de preference claire",
+
+    "aucune preference":
+        "Pas encore de preference claire",
+
+    "pas de preference":
+        "Pas encore de preference claire",
 }
 
 
@@ -194,26 +406,28 @@ PROFESSIONAL_PREFERENCE_ALIASES = {
 # ============================================================
 
 WORK_ENVIRONMENT_ALIASES = {
-    "atelier": "atelier_chantier",
-    "atelier chantier": "atelier_chantier",
-    "chantier": "atelier_chantier",
-
     "bureau": "bureau",
-
-    "contact client": "contact_client",
-    "client": "contact_client",
 
     "laboratoire": "laboratoire",
     "lab": "laboratoire",
 
     "terrain": "terrain",
 
+    "atelier": "atelier_chantier",
+    "chantier": "atelier_chantier",
+    "atelier chantier": "atelier_chantier",
+
+    "contact client": "contact_client",
+    "contact avec les clients": "contact_client",
+    "clients": "contact_client",
+
     "mixte": "mixte",
+    "environnement mixte": "mixte",
 }
 
 
 # ============================================================
-# REGISTRE GLOBAL
+# REGISTRES GLOBAUX
 # ============================================================
 
 MULTILABEL_ALIASES = {
@@ -223,21 +437,13 @@ MULTILABEL_ALIASES = {
     "activites_projets": PROJECT_ALIASES,
 }
 
-BAC_SERIES_ALIASES = {
-    "a2": "A2",
-    "c": "C",
-    "d": "D",
-    "s": "S",
-    "techniques agricoles": "Techniques_agricoles",
-    "techniques agricoles": "Techniques_agricoles",
-    "toute serie": "Toute_serie",
-    "toutes series": "Toute_serie",
-}
 
 CATEGORICAL_ALIASES = {
     "serie_bac": BAC_SERIES_ALIASES,
-    "preference_professionnelle": PROFESSIONAL_PREFERENCE_ALIASES,
-    "environnement_travail_souhaite": WORK_ENVIRONMENT_ALIASES,
+    "preference_professionnelle":
+        PROFESSIONAL_PREFERENCE_ALIASES,
+    "environnement_travail_souhaite":
+        WORK_ENVIRONMENT_ALIASES,
 }
 
 
@@ -250,15 +456,13 @@ def resolve_model_class(
     model_classes: list[str] | tuple[str, ...],
 ) -> str | None:
     """
-    Cherche une classe réelle du modèle correspondant à une valeur.
+    Cherche une classe réelle du modèle correspondant
+    à une valeur.
 
     Ordre :
     1. correspondance exacte ;
     2. correspondance normalisée ;
-    3. None si aucune classe ne correspond.
-
-    Cette fonction évite d'envoyer au MultiLabelBinarizer
-    des valeurs qu'il ne connaît pas.
+    3. None.
     """
 
     if value is None:
@@ -269,23 +473,24 @@ def resolve_model_class(
     if not value_str:
         return None
 
-    classes = [str(item) for item in model_classes]
+    classes = [
+        str(item)
+        for item in model_classes
+    ]
 
-    # --------------------------------------------------------
-    # 1. Correspondance exacte
-    # --------------------------------------------------------
-
+    # Correspondance exacte
     if value_str in classes:
         return value_str
 
-    # --------------------------------------------------------
-    # 2. Correspondance normalisée
-    # --------------------------------------------------------
-
-    normalized_value = normalize_text(value_str)
+    # Correspondance normalisée
+    normalized_value = normalize_text(
+        value_str
+    )
 
     for model_class in classes:
-        if normalize_text(model_class) == normalized_value:
+        if normalize_text(
+            model_class
+        ) == normalized_value:
             return model_class
 
     return None
@@ -303,9 +508,6 @@ def normalize_categorical_value(
     """
     Convertit une valeur API en valeur réellement connue
     par le modèle.
-
-    Une valeur inconnue devient None plutôt que d'être
-    silencieusement envoyée au modèle.
     """
 
     if value is None:
@@ -316,7 +518,7 @@ def normalize_categorical_value(
     if not value:
         return None
 
-    # Première tentative : valeur déjà compatible
+    # Valeur déjà connue
     resolved = resolve_model_class(
         value,
         model_classes,
@@ -325,15 +527,19 @@ def normalize_categorical_value(
     if resolved is not None:
         return resolved
 
-    # Deuxième tentative : alias
+    # Alias
     aliases = CATEGORICAL_ALIASES.get(
         field,
         {},
     )
 
-    alias_key = normalize_text(value)
+    alias_key = normalize_text(
+        value
+    )
 
-    mapped_value = aliases.get(alias_key)
+    mapped_value = aliases.get(
+        alias_key
+    )
 
     if mapped_value is None:
         return None
@@ -354,12 +560,11 @@ def normalize_multilabel_values(
     model_classes: list[str] | tuple[str, ...],
 ) -> list[str]:
     """
-    Convertit une liste de valeurs API en valeurs connues
-    par le MultiLabelBinarizer.
+    Convertit une liste de valeurs API vers les classes
+    connues par le MultiLabelBinarizer.
 
     Les doublons sont supprimés.
-
-    Les valeurs qui ne peuvent pas être résolues sont ignorées.
+    Les valeurs inconnues sont ignorées.
     """
 
     if not values:
@@ -382,10 +587,7 @@ def normalize_multilabel_values(
         if not value:
             continue
 
-        # ----------------------------------------------------
-        # Valeur déjà connue du modèle
-        # ----------------------------------------------------
-
+        # Valeur déjà connue
         resolved = resolve_model_class(
             value,
             model_classes,
@@ -393,24 +595,22 @@ def normalize_multilabel_values(
 
         if resolved is not None:
             if resolved not in normalized_values:
-                normalized_values.append(resolved)
+                normalized_values.append(
+                    resolved
+                )
 
             continue
 
-        # ----------------------------------------------------
-        # Alias API -> vocabulaire ML
-        # ----------------------------------------------------
-
-        alias_key = normalize_text(value)
+        # Recherche par alias
+        alias_key = normalize_text(
+            value
+        )
 
         mapped_value = aliases.get(
             alias_key
         )
 
         if mapped_value is None:
-            # On ignore les valeurs inconnues.
-            #
-            # Elles seront signalées par les logs du MLService.
             continue
 
         resolved = resolve_model_class(
@@ -420,6 +620,8 @@ def normalize_multilabel_values(
 
         if resolved is not None:
             if resolved not in normalized_values:
-                normalized_values.append(resolved)
+                normalized_values.append(
+                    resolved
+                )
 
     return normalized_values
