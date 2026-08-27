@@ -1396,6 +1396,12 @@ Puis exécuter les cellules dans l'ordre. Le modèle final et les encodeurs sont
 - `score_adequation_parcours_recommande` ne doit jamais être utilisé comme feature (fuite de cible).
 - La baseline "règles" utilise les mêmes hypothèses que le générateur de données : sa performance est un plafond optimiste, pas une vraie mesure de qualité.
 
+# Livrable 9 - Jeu d'évaluation
+Le fichier Reponses_enquete_validation.csv dans le dossier notebooks
+
+# Livrable 10 - Résultats d'évaluation
+Les résultats d'évaluations sont obtenus en exécutant la fonction evaluer_sur_donnees_reelles(csv_path, nom_split) dans le notebook ORIENTIA_entrainement_modele_ML.ipynb
+
 # Livrable 12 — Une note présentant les limites, les biais et les risques
 
 Cette note se trouve dans la section 8 du notebook `ORIENTIA_entrainement_modele_ML.ipynb` (« Étude des biais et des limites ») en explicitant les mécanismes en jeu, leurs conséquences possibles, et les actions de mitigation associées. Le fichier est dans le dossier notebooks
