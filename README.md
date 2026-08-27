@@ -48,6 +48,8 @@ Ce document constitue le **registre des sources de connaissances destinées à a
 
 Le registre décrit les sources fournies, leur contenu, leur rôle dans la base documentaire, leur niveau de priorité.
 
+Les fichiers sources se trouvent dans le dossier "fichier_sources" et les fichiers .md après leur transformations en markdown se trouvent dans le dossier "documents"
+
 ---
 
 ## 2. Inventaire des sources
