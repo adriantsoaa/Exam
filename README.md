@@ -48,6 +48,8 @@ Ce document constitue le **registre des sources de connaissances destinées à a
 
 Le registre décrit les sources fournies, leur contenu, leur rôle dans la base documentaire, leur niveau de priorité.
 
+Les fichiers sources se trouvent dans le dossier "fichier_sources" et les fichiers .md après leur transformations en markdown se trouvent dans le dossier "documents"
+
 ---
 
 ## 2. Inventaire des sources
@@ -250,13 +252,11 @@ Ce registre doit servir de référence unique pour :
 
 # Livrable 5 - Jeu de données utilisé pour le Machine Learning
 
-Ce dossier contient le jeu de données utilisé pour entraîner le(s) modèle(s) de Machine Learning d'ORIENT'IA, ainsi que son notebook de génération.
+Ce fichier contient le jeu de données utilisé pour entraîner le(s) modèle(s) de Machine Learning d'ORIENT'IA
 
 ```
 data/
 ├── synthetic_profiles_train.csv        ← le dataset (3000 profils)
-├── ORIENTIA_generation_dataset.ipynb   ← génération reproductible (graine fixée)
-└── README.md                           ← ce fichier
 ```
 
 ## 1. Résumé
@@ -360,6 +360,8 @@ Le fichier est intégralement reproductible via `ORIENTIA_generation_dataset.ipy
 - `synthetic_profiles_controles_coherence.txt` — rapport de contrôle de cohérence de la génération
 - `parcours_catalogue.json` — catalogue des 16 parcours, réutilisable comme point de départ du corpus RAG et de l'ontologie (sous réserve de vérification humaine face au site officiel)
 
+# Livrable 6 - Le questionnaire d’enquête, son registre de collecte et les réponses
+Les fichiers questionnaire_orientia_etudiants.md et questionnaire_orientia_professionnels.md dans le dossier fichiers_sources
 
 # Livrable 7 - Notebook d'analyse et d'entraînement ML
 
