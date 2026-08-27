@@ -32,7 +32,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://orient-ia-front.vercel.app",
+        settings.frontend_url,
     ],
     allow_credentials=True,
     allow_methods=["*"],
