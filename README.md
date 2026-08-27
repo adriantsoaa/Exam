@@ -1392,3 +1392,128 @@ Puis exécuter les cellules dans l'ordre. Le modèle final et les encodeurs sont
 - `score_adequation_parcours_recommande` ne doit jamais être utilisé comme feature (fuite de cible).
 - La baseline "règles" utilise les mêmes hypothèses que le générateur de données : sa performance est un plafond optimiste, pas une vraie mesure de qualité.
 
+# Livrable 12 — Une note présentant les limites, les biais et les risques
+
+Cette note se trouve dans la section 8 du notebook `ORIENTIA_entrainement_modele_ML.ipynb` (« Étude des biais et des limites ») en explicitant les mécanismes en jeu, leurs conséquences possibles, et les actions de mitigation associées.
+
+---
+
+## 1. Limite fondamentale : l'évaluation repose sur un holdout synthétique
+
+**Constat.** Le split train/holdout (75/25) utilisé pour toutes les métriques du notebook (accuracy, F1 macro, top-3 accuracy, matrice de confusion) est réalisé **au sein du même jeu de données synthétique**, généré par le même processus probabiliste que les données d'entraînement.
+
+**Pourquoi c'est un problème.** Le holdout n'est pas un échantillon indépendant du monde réel : il partage exactement les mêmes règles de génération (associations matière/compétence/intérêt par parcours, distributions de notes, poids des parcours) que le train. Le modèle est donc évalué sur sa capacité à **retrouver les règles du générateur**, pas sur sa capacité à **généraliser à de vrais candidats** dont les profils peuvent s'écarter de ces hypothèses.
+
+**Conséquence concrète.** Les scores obtenus (accuracy, F1 macro, top-3 accuracy) doivent être interprétés comme un **plafond optimiste**, potentiellement très supérieur à la performance réelle sur des réponses d'enquête terrain. Un écart important entre performance synthétique et performance réelle est même l'issue attendue, pas un signe d'anomalie.
+
+**Mitigation prévue / à réaliser.**
+- Dès que les réponses de l'enquête terrain sont gelées (fin J1), elles doivent remplacer le holdout synthétique comme unique jeu de test de référence (section 8 du notebook, cellule réservée à cet effet).
+- Toute communication de performance du modèle (démo, rapport final, jury) doit mentionner explicitement si les chiffres proviennent du holdout synthétique ou du test réel.
+
+---
+
+## 2. Fuite de cible potentielle : `score_adequation_parcours_recommande`
+
+**Constat.** Cette colonne est calculée à partir du label lui-même au moment de la génération synthétique.
+
+**Risque.** Si elle était utilisée comme feature d'entraînement, le modèle apprendrait essentiellement à lire une information dérivée de la réponse — un cas classique de *data leakage* qui produirait une accuracy artificiellement excellente sur les données synthétiques, totalement inexploitable sur de vrais candidats (cette colonne n'existe pas pour eux).
+
+**Mitigation appliquée.** La colonne est explicitement exclue des features (section 3 du notebook) et n'est réutilisée que comme variable d'**audit** pour l'analyse d'erreurs (section 7) et de biais (section 8) — jamais donnée au modèle en entrée. Ce garde-fou doit être vérifié à chaque évolution du pipeline de features.
+
+---
+
+## 3. Biais lié aux profils ambigus
+
+**Constat.** Une partie des profils synthétiques a été générée comme **hybride** entre deux parcours (`profil_ambigu`), pour simuler des candidats aux intérêts partagés.
+
+**Risque.** Le modèle est structurellement moins fiable sur ces profils : le taux d'erreur mesuré sur les profils ambigus est comparé à celui des profils non ambigus dans le notebook (section 7). Si l'écart est important, cela signifie que le modèle échoue précisément là où l'orientation est la plus utile — chez les candidats indécis, qui sont probablement surreprésentés parmi les vrais utilisateurs de l'outil.
+
+**Conséquence pour le produit final.** Un système qui affiche une seule recommandation avec une fausse confiance sur un profil ambigu peut orienter un candidat vers une voie qui ne lui correspond pas autant que l'alternative écartée de justesse.
+
+**Mitigation.**
+- Le top-3 accuracy est déjà suivi en plus de l'accuracy top-1, ce qui est cohérent avec une présentation de plusieurs parcours possibles plutôt qu'un verdict unique.
+- Recommandation : dans l'agent conversationnel, toujours présenter au moins 2-3 parcours (via `classer_parcours(top_k=3)`) plutôt qu'un choix unique, en particulier lorsque les probabilités des meilleurs candidats sont proches.
+
+---
+
+## 4. Biais lié à un score d'adéquation initial faible
+
+**Constat.** Le notebook segmente les erreurs selon que le score d'adéquation du profil à son propre label (au moment de la génération) était déjà faible (< 0.4).
+
+**Risque.** Un profil avec un score d'adéquation faible signale un label « limite » dès la génération — le modèle n'a pas vraiment tort de se tromper, c'est le label de référence lui-même qui était incertain. Sans cette ventilation, on risquerait d'imputer au modèle des erreurs qui relèvent en réalité du bruit inhérent au processus de génération.
+
+**Conséquence.** Cela invite à ne pas viser une accuracy proche de 100 % comme objectif : une partie non nulle des cas est intrinsèquement ambiguë même dans les données d'entraînement.
+
+---
+
+## 5. Biais systématiques par département et par série de bac
+
+**Constat.** Le notebook calcule le F1 par département de rattachement des parcours et par série de bac déclarée, pour repérer si certains groupes sont structurellement moins bien servis par le modèle.
+
+**Risque.** Si un département (ex. filières techniques ou agricoles, moins représentées dans le catalogue avec des poids plus faibles — voir `poids` dans `PARCOURS`, certains parcours pèsent 0.04-0.05 contre 0.10 pour IGGLIA) ou une série de bac obtient systématiquement un F1 plus faible, cela peut refléter :
+- un déséquilibre de classes (parcours sous-représentés dans les données d'entraînement, donc moins bien appris) ;
+- un déséquilibre de features (matières fortes ou compétences moins discriminantes pour certains parcours) ;
+- un biais hérité du catalogue de référence lui-même, qui a servi à générer les données.
+
+**Conséquence pour l'équité.** Un candidat de série "Toute_serie" ou orienté vers un parcours à faible poids (ex. TEE, ICMP, DTJA, EMP à 0.04-0.06) pourrait recevoir des recommandations moins fiables qu'un candidat série C/D/S orienté vers un parcours majoritaire (IGGLIA à 0.10), simplement parce que le modèle a vu moins d'exemples de ce profil.
+
+**Mitigation.**
+- Documenter systématiquement les métriques par sous-groupe (déjà fait en section 8) dans tout rapport de performance, pas seulement l'accuracy globale.
+- Envisager un rééquilibrage (pondération de classes, sur-échantillonnage) si le déséquilibre se confirme sur les données réelles.
+- Vérifier si le déséquilibre observé sur synthétique se reproduit sur le test réel — un déséquilibre présent uniquement en synthétique serait un artefact du générateur, pas un vrai problème d'équité.
+
+---
+
+## 6. Biais hérité du catalogue de référence (`PARCOURS`)
+
+**Constat.** Le catalogue de 16 archétypes qui sert à la fois à générer les données synthétiques et à construire la baseline experte a été constitué à partir de deux sources web (site de l'ISPM et un annuaire), recoupées manuellement, avec une note explicite dans le code indiquant que le contenu **doit être vérifié humainement avant toute réutilisation officielle**.
+
+**Risque.** Toute erreur, approximation ou parti pris dans ce catalogue (séries de bac exigées, compétences typiques associées à un parcours, poids relatif de chaque filière) se propage :
+- dans les données synthétiques d'entraînement (le modèle apprend des associations qui reflètent le catalogue, pas nécessairement la réalité du terrain) ;
+- dans la baseline experte (qui utilise directement ces mêmes hypothèses — sa performance élevée n'est donc pas une preuve de qualité, mais un effet de circularité, comme le notebook le souligne explicitement) ;
+- potentiellement dans le graphe de connaissances / RAG s'il est réutilisé tel quel sans revérification.
+
+**Mitigation.** Le code source du catalogue précise déjà qu'il doit être confronté au registre de sources de l'équipe et vérifié face au site officiel avant toute présentation comme prérequis officiel. Cette vérification humaine doit être tracée (qui a vérifié, quand, avec quelle source) avant intégration dans un livrable destiné aux candidats.
+
+---
+
+## 7. Limites propres à la comparaison des modèles ML
+
+**Régression logistique vs Random Forest** : le choix du meilleur modèle se fait uniquement sur le F1 macro obtenu sur le holdout synthétique (section 1 ci-dessus rappelle les limites de cette mesure). Points de vigilance additionnels :
+- Le Random Forest, plus flexible, est également plus susceptible de sur-apprendre les régularités spécifiques du générateur synthétique (y compris ses biais), ce qui peut le faire paraître supérieur sur le holdout synthétique sans que cela se vérifie sur données réelles.
+- Aucune validation croisée (k-fold) n'est réalisée ; le split unique 75/25 signifie que les métriques peuvent varier selon le tirage aléatoire (`RANDOM_STATE` fixé à 42, donc reproductible mais non représentatif de la variance réelle).
+
+**Mitigation possible.** Ajouter une validation croisée stratifiée pour estimer la variance des métriques, en particulier avant de figer le choix du modèle pour la présentation finale.
+
+---
+
+## 8. Risques liés à l'usage final (orientation de vrais candidats)
+
+Au-delà des limites techniques ci-dessus, l'usage prévu du modèle — orienter de vrais candidats vers une filière — introduit des risques qui dépassent la seule performance statistique :
+
+- **Faux sentiment d'objectivité.** Une recommandation chiffrée (probabilité, score) peut être perçue par un candidat ou sa famille comme plus « scientifique » ou définitive qu'elle ne l'est, alors qu'elle repose en partie sur des données synthétiques et un catalogue non entièrement vérifié.
+- **Confusion entre sources d'information.** Le sujet exige explicitement que l'agent distingue ce qui vient du modèle ML, des règles pédagogiques, des documents, et du LLM — c'est pourquoi chaque fonction-outil du notebook (section 9) renvoie un champ `source` (`modele_ml` ou `regle_pedagogique`). Ce garde-fou doit être préservé dans l'interface finale présentée aux utilisateurs, pas seulement dans les logs internes.
+- **Absence de valeur décisionnelle officielle.** Le notebook inclut déjà un avertissement dans `analyser_profil()` rappelant que la sortie « ne remplace pas l'avis d'un conseiller pédagogique ni une décision officielle d'admission ». Ce message doit rester visible côté utilisateur final, pas seulement dans le JSON retourné par l'outil.
+
+**Mitigation.** Conserver et renforcer, dans l'interface de l'agent conversationnel, l'affichage systématique : (1) de la source de chaque information, (2) du niveau d'incertitude (probabilités, top-3 plutôt que top-1), (3) de l'avertissement sur la non-substitution à un conseiller humain.
+
+---
+
+## 9. Synthèse des actions de mitigation prioritaires
+
+| # | Limite / biais | Action de mitigation | Statut |
+|---|---|---|---|
+| 1 | Holdout synthétique optimiste | Remplacer par le test sur l'enquête terrain dès qu'elle est gelée | À faire (section 8, cellule réservée) |
+| 2 | Fuite de cible | Exclusion de `score_adequation_parcours_recommande` des features | Fait |
+| 3 | Profils ambigus | Toujours présenter un top-3, pas un top-1 | Fait (top-3 déjà implémenté) |
+| 4 | Score d'adéquation initial faible | Ne pas viser une accuracy proche de 100 % ; contextualiser les erreurs | Fait (analyse en section 7) |
+| 5 | Biais par département / série de bac | Suivre les métriques par sous-groupe sur le test réel | Fait sur synthétique ; à refaire sur réel |
+| 6 | Biais du catalogue de référence | Vérification humaine tracée avant réutilisation officielle | À faire |
+| 7 | Absence de validation croisée | Ajouter un k-fold stratifié avant de figer le modèle final | À faire |
+| 8 | Faux sentiment d'objectivité / confusion des sources | Conserver l'affichage de la source et de l'avertissement dans l'interface finale | À vérifier côté UI |
+
+---
+
+## 10. Conclusion
+
+L'ensemble des biais et limites documentés ici découle d'une même cause racine : **le modèle est entraîné et évalué sur des données synthétiques**, générées à partir d'un catalogue de référence lui-même partiellement vérifié. Cela ne disqualifie pas la démarche — elle est explicitement pensée comme une itération rapide pendant le hackathon — mais impose que **toute performance annoncée soit qualifiée** (synthétique vs réelle) et que **le passage au test sur l'enquête terrain reste la priorité absolue** avant toute présentation du modèle comme fiable pour de vrais candidats.
