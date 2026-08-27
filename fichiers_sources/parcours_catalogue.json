@@ -1,0 +1,390 @@
+{
+  "IGGLIA": {
+    "departement": "Informatique et Telecommunication",
+    "intitule": "Informatique de Gestion, Genie Logiciel et Intelligence Artificielle",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "programmation",
+      "resolution_de_problemes",
+      "gestion_de_projet",
+      "travail_d_equipe"
+    ],
+    "interets_typiques": [
+      "nouvelles_technologies",
+      "intelligence_artificielle",
+      "entrepreneuriat"
+    ],
+    "environnement_typique": "bureau",
+    "debouches_indicatifs": [
+      "Ingenieur logiciel",
+      "Chef de projet SI",
+      "Consultant IA",
+      "Data engineer"
+    ]
+  },
+  "ESIIA": {
+    "departement": "Informatique et Telecommunication",
+    "intitule": "Electronique Systeme Informatique et Intelligence Artificielle",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "dessin_technique",
+      "resolution_de_problemes",
+      "rigueur_scientifique",
+      "programmation"
+    ],
+    "interets_typiques": [
+      "electronique",
+      "nouvelles_technologies",
+      "mecanique_bricolage"
+    ],
+    "environnement_typique": "atelier_chantier",
+    "debouches_indicatifs": [
+      "Ingenieur electronicien",
+      "Ingenieur telecom",
+      "Automaticien"
+    ]
+  },
+  "IMTICIA": {
+    "departement": "Informatique et Telecommunication",
+    "intitule": "Informatique Multimedia, TIC et Intelligence Artificielle",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "creativite",
+      "programmation",
+      "communication",
+      "expression_orale"
+    ],
+    "interets_typiques": [
+      "nouvelles_technologies",
+      "reseaux_sociaux",
+      "art_et_creation"
+    ],
+    "environnement_typique": "bureau",
+    "debouches_indicatifs": [
+      "Developpeur multimedia",
+      "Charge de communication digitale",
+      "Infographiste 3D"
+    ]
+  },
+  "ISAIA": {
+    "departement": "Informatique et Telecommunication",
+    "intitule": "Informatique Statistique Appliquee et Intelligence Artificielle",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "analyse_de_donnees",
+      "rigueur_scientifique",
+      "programmation",
+      "esprit_d_analyse_financiere"
+    ],
+    "interets_typiques": [
+      "sciences",
+      "finance",
+      "actualite_economique"
+    ],
+    "environnement_typique": "bureau",
+    "debouches_indicatifs": [
+      "Data analyst",
+      "Statisticien",
+      "Analyste risques bancaires"
+    ]
+  },
+  "CAA": {
+    "departement": "Techniques des Affaires",
+    "intitule": "Commerce et Administration des Affaires",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "sens_commercial",
+      "negociation",
+      "communication",
+      "leadership"
+    ],
+    "interets_typiques": [
+      "entrepreneuriat",
+      "voyage",
+      "actualite_economique"
+    ],
+    "environnement_typique": "contact_client",
+    "debouches_indicatifs": [
+      "Charge d'affaires",
+      "Responsable marketing",
+      "Manager commercial"
+    ]
+  },
+  "FIC": {
+    "departement": "Techniques des Affaires",
+    "intitule": "Finances et Comptabilites",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "esprit_d_analyse_financiere",
+      "rigueur_scientifique",
+      "sens_de_l_organisation"
+    ],
+    "interets_typiques": [
+      "finance",
+      "actualite_economique"
+    ],
+    "environnement_typique": "bureau",
+    "debouches_indicatifs": [
+      "Comptable",
+      "Controleur de gestion",
+      "Analyste financier"
+    ]
+  },
+  "DTJA": {
+    "departement": "Techniques des Affaires",
+    "intitule": "Droit et Techniques Juridiques des Affaires",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "expression_orale",
+      "rigueur_scientifique",
+      "negociation"
+    ],
+    "interets_typiques": [
+      "droit_justice",
+      "actualite_economique"
+    ],
+    "environnement_typique": "bureau",
+    "debouches_indicatifs": [
+      "Juriste d'entreprise",
+      "Conseiller juridique",
+      "Assistant juridique"
+    ]
+  },
+  "EMP": {
+    "departement": "Techniques des Affaires",
+    "intitule": "Economie et Management de Projet",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "gestion_de_projet",
+      "leadership",
+      "sens_de_l_organisation"
+    ],
+    "interets_typiques": [
+      "entrepreneuriat",
+      "actualite_economique"
+    ],
+    "environnement_typique": "mixte",
+    "debouches_indicatifs": [
+      "Chef de projet",
+      "Charge d'etudes economiques",
+      "Consultant en management"
+    ]
+  },
+  "IAA": {
+    "departement": "Biotechnologie et Agronomie",
+    "intitule": "Industrie Agroalimentaire",
+    "bac_vises": [
+      "C",
+      "D",
+      "S",
+      "Techniques_agricoles"
+    ],
+    "competences_typiques": [
+      "manipulation_de_laboratoire",
+      "rigueur_scientifique",
+      "sens_de_l_organisation"
+    ],
+    "interets_typiques": [
+      "agriculture",
+      "sante",
+      "cuisine"
+    ],
+    "environnement_typique": "atelier_chantier",
+    "debouches_indicatifs": [
+      "Technicien agroalimentaire",
+      "Responsable qualite",
+      "Ingenieur process"
+    ]
+  },
+  "PIP": {
+    "departement": "Biotechnologie et Agronomie",
+    "intitule": "Pharmacologie et Industries Pharmaceutiques",
+    "bac_vises": [
+      "C",
+      "D",
+      "S",
+      "Techniques_agricoles",
+      "A2"
+    ],
+    "competences_typiques": [
+      "manipulation_de_laboratoire",
+      "rigueur_scientifique"
+    ],
+    "interets_typiques": [
+      "sante",
+      "sciences"
+    ],
+    "environnement_typique": "laboratoire",
+    "debouches_indicatifs": [
+      "Technicien pharmaceutique",
+      "Assistant en recherche",
+      "Preparateur en laboratoire"
+    ]
+  },
+  "AEE": {
+    "departement": "Biotechnologie et Agronomie",
+    "intitule": "Agriculture et Elevage",
+    "bac_vises": [
+      "Toute_serie",
+      "Techniques_agricoles"
+    ],
+    "competences_typiques": [
+      "gout_du_terrain",
+      "sensibilite_environnementale",
+      "sens_de_l_organisation"
+    ],
+    "interets_typiques": [
+      "agriculture",
+      "nature_environnement",
+      "entrepreneuriat"
+    ],
+    "environnement_typique": "terrain",
+    "debouches_indicatifs": [
+      "Technicien agricole",
+      "Chef d'exploitation",
+      "Conseiller agri-business"
+    ]
+  },
+  "EMII": {
+    "departement": "Genie Industriel et Genie Civil",
+    "intitule": "Electro-Mecanique et Informatique Industrielle",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "dessin_technique",
+      "resolution_de_problemes",
+      "manipulation_de_laboratoire"
+    ],
+    "interets_typiques": [
+      "mecanique_bricolage",
+      "electronique",
+      "nouvelles_technologies"
+    ],
+    "environnement_typique": "atelier_chantier",
+    "debouches_indicatifs": [
+      "Technicien de maintenance industrielle",
+      "Automaticien",
+      "Ingenieur de production"
+    ]
+  },
+  "GCA": {
+    "departement": "Genie Industriel et Genie Civil",
+    "intitule": "Genie Civil et Architecture",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "dessin_technique",
+      "creativite",
+      "rigueur_scientifique"
+    ],
+    "interets_typiques": [
+      "architecture_design",
+      "nature_environnement"
+    ],
+    "environnement_typique": "terrain",
+    "debouches_indicatifs": [
+      "Technicien en batiment",
+      "Dessinateur-projeteur",
+      "Conducteur de travaux"
+    ]
+  },
+  "ICMP": {
+    "departement": "Genie Industriel et Genie Civil",
+    "intitule": "Industries Chimiques, Minieres et Petrolieres",
+    "bac_vises": [
+      "C",
+      "D",
+      "S"
+    ],
+    "competences_typiques": [
+      "manipulation_de_laboratoire",
+      "rigueur_scientifique"
+    ],
+    "interets_typiques": [
+      "sciences",
+      "nature_environnement"
+    ],
+    "environnement_typique": "terrain",
+    "debouches_indicatifs": [
+      "Technicien de laboratoire",
+      "Technicien mines",
+      "Controle qualite industriel"
+    ]
+  },
+  "TEE": {
+    "departement": "Techniques du Tourisme",
+    "intitule": "Tourisme et Environnement",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "communication",
+      "sensibilite_environnementale",
+      "expression_orale"
+    ],
+    "interets_typiques": [
+      "tourisme_culture",
+      "nature_environnement",
+      "voyage"
+    ],
+    "environnement_typique": "terrain",
+    "debouches_indicatifs": [
+      "Guide touristique",
+      "Charge de valorisation ecotouristique",
+      "Agent de voyage"
+    ]
+  },
+  "TEH": {
+    "departement": "Techniques du Tourisme",
+    "intitule": "Tourisme et Hotellerie",
+    "bac_vises": [
+      "Toute_serie"
+    ],
+    "competences_typiques": [
+      "service_client",
+      "communication",
+      "sens_de_l_organisation"
+    ],
+    "interets_typiques": [
+      "cuisine",
+      "tourisme_culture",
+      "voyage"
+    ],
+    "environnement_typique": "contact_client",
+    "debouches_indicatifs": [
+      "Manager d'hotel",
+      "Responsable restauration",
+      "Agent d'accueil touristique"
+    ]
+  }
+}
