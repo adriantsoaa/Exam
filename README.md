@@ -1402,6 +1402,49 @@ Le fichier Reponses_enquete_validation.csv dans le dossier notebooks
 # Livrable 10 - Résultats d'évaluation
 Les résultats d'évaluations sont obtenus en exécutant la fonction evaluer_sur_donnees_reelles(csv_path, nom_split) dans le notebook ORIENTIA_entrainement_modele_ML.ipynb
 
+# Livrable 11 - Schéma d’architecture
+                    ORIENT'IA
+                        │
+                        ▼
+          synthetic_profiles_train.csv
+                        │
+                        ▼
+              Analyse exploratoire
+                        │
+                        ▼
+             Prétraitement des données
+                        │
+                        ▼
+                Séparation train
+                   / holdout
+                        │
+          ┌─────────────┼─────────────┐
+          ▼             ▼             ▼
+       Baseline      Logistic      Random
+        naïve        Regression     Forest
+          │             │             │
+          └─────────────┼─────────────┘
+                        ▼
+               Comparaison métriques
+                        │
+                        ▼
+                Analyse des erreurs
+                        │
+                        ▼
+                 Analyse des biais
+                        │
+                        ▼
+                  Modèle retenu
+                        │
+                        ▼
+                modèle_orientation.joblib
+                        │
+                        ▼
+              Agent conversationnel
+                        │
+                        ▼
+             Recommandation argumentée
+
 # Livrable 12 — Une note présentant les limites, les biais et les risques
 
 Cette note se trouve dans la section 8 du notebook `ORIENTIA_entrainement_modele_ML.ipynb` (« Étude des biais et des limites ») en explicitant les mécanismes en jeu, leurs conséquences possibles, et les actions de mitigation associées. Le fichier est dans le dossier notebooks
