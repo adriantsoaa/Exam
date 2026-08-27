@@ -362,6 +362,8 @@ Le fichier est intégralement reproductible via `ORIENTIA_generation_dataset.ipy
 - `synthetic_profiles_controles_coherence.txt` — rapport de contrôle de cohérence de la génération
 - `parcours_catalogue.json` — catalogue des 16 parcours, réutilisable comme point de départ du corpus RAG et de l'ontologie (sous réserve de vérification humaine face au site officiel)
 
+# Livrable 6 - Le questionnaire d’enquête, son registre de collecte et les réponses
+Les fichiers questionnaire_orientia_etudiants.md et questionnaire_orientia_professionnels.md dans le dossier fichiers_sources
 
 # Livrable 7 - Notebook d'analyse et d'entraînement ML
 
