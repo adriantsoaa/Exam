@@ -1,88 +1,28 @@
-from typing import Literal
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import Source
-from app.schemas.profile import ProfileRequest
-
-
-# ============================================================
-# RECOMMANDATION
-# ============================================================
-
-class Recommendation(BaseModel):
-
-    parcours: str
-
-    probabilite: float = Field(
-        ge=0,
-        le=1,
-    )
-
-
-# ============================================================
-# RESULTAT ML
-# ============================================================
-
-class MLResult(BaseModel):
-
-    source: str
-
-    modele: str
-
-    resultats: list[
-        Recommendation
-    ] = Field(
-        default_factory=list
-    )
-
-
-# ============================================================
-# REQUEST
-# ============================================================
 
 class ChatRequest(BaseModel):
-
     message: str = Field(
+        ...,
         min_length=1,
-        max_length=5000,
+        description="Question de l'utilisateur"
     )
 
-    session_id: str | None = None
 
-    profile: ProfileRequest | None = None
+class Source(BaseModel):
+    id: Optional[str] = None
+    name: str
+    page: Optional[str] = None
+    title: Optional[str] = None
+    url: Optional[str] = None
+    source_type: Optional[str] = None
+    consulted_at: Optional[str] = None
+    excerpt: Optional[str] = None
 
-
-# ============================================================
-# RESPONSE
-# ============================================================
 
 class ChatResponse(BaseModel):
-
-    type: Literal[
-        "answer",
-        "formrequest",
-        "recommendation",
-    ]
-
-    message: str
-
-    session_id: str
-
-    sources: list[Source] = Field(
-        default_factory=list
-    )
-
-    recommendations: MLResult | None = None
-
-    confidence: float | None = Field(
-        default=None,
-        ge=0,
-        le=1,
-    )
-
-    uncertainty: str | None = None
-
-    missing_information: list[str] = Field(
-        default_factory=list
-    )
+    answer: str
+    sources: List[Source] = Field(default_factory=list)
+    chunks: int = 0

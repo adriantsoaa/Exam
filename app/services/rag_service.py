@@ -2,16 +2,13 @@ from __future__ import annotations
 
 import os
 import pickle
-
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import faiss
 import numpy as np
-
 from dotenv import load_dotenv
-
 from langchain_google_genai import (
     ChatGoogleGenerativeAI,
     GoogleGenerativeAIEmbeddings,
@@ -35,7 +32,6 @@ METADATA_PATH = INDEX_DIR / "index.pkl"
 # ============================================================
 
 DEFAULT_EMBEDDING_MODEL = "models/gemini-embedding-001"
-
 DEFAULT_LLM_MODEL = "gemini-3.6-flash"
 
 TOP_K = 5
@@ -57,6 +53,25 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 
 class RAGService:
+    """
+    Service RAG d'ORIENT'IA.
+
+    Pipeline :
+
+        Question utilisateur
+                ↓
+        Embedding Gemini
+                ↓
+        Recherche FAISS
+                ↓
+        Chunks pertinents
+                ↓
+        Construction du contexte
+                ↓
+        Gemini LLM
+                ↓
+        Réponse + sources
+    """
 
     def __init__(
         self,
@@ -64,21 +79,20 @@ class RAGService:
     ):
         self.top_k = top_k
 
-        # ----------------------------------------------------
-        # Vérification de la clé API
-        # ----------------------------------------------------
+        # ====================================================
+        # 1. CLÉ API
+        # ====================================================
 
         self.api_key = os.getenv("GEMINI_API_KEY")
 
         if not self.api_key:
             raise RuntimeError(
-                "GEMINI_API_KEY est absent des variables "
-                "d'environnement."
+                "GEMINI_API_KEY est absent du fichier .env."
             )
 
-        # ----------------------------------------------------
-        # Vérification de l'index
-        # ----------------------------------------------------
+        # ====================================================
+        # 2. VÉRIFICATION DE L'INDEX
+        # ====================================================
 
         if not INDEX_PATH.exists():
             raise FileNotFoundError(
@@ -87,25 +101,29 @@ class RAGService:
 
         if not METADATA_PATH.exists():
             raise FileNotFoundError(
-                f"Métadonnées RAG introuvables : "
-                f"{METADATA_PATH}"
+                f"Métadonnées RAG introuvables : {METADATA_PATH}"
             )
 
-        # ----------------------------------------------------
-        # Chargement de l'index FAISS
-        # ----------------------------------------------------
+        # ====================================================
+        # 3. CHARGEMENT DE L'INDEX FAISS
+        # ====================================================
 
         print(
-            f"[RAG] Chargement de l'index : {INDEX_PATH}"
+            f"[RAG] Chargement de l'index : "
+            f"{INDEX_PATH}"
         )
 
         self.index = faiss.read_index(
             str(INDEX_PATH)
         )
 
-        # ----------------------------------------------------
-        # Chargement des métadonnées
-        # ----------------------------------------------------
+        # ====================================================
+        # 4. CHARGEMENT DES MÉTADONNÉES
+        #
+        # IMPORTANT :
+        # self.metadata DOIT être chargé AVANT de
+        # l'utiliser.
+        # ====================================================
 
         print(
             f"[RAG] Chargement des métadonnées : "
@@ -116,27 +134,57 @@ class RAGService:
             METADATA_PATH,
             "rb",
         ) as file:
-
             self.metadata = pickle.load(file)
+
+        # Vérification basique
+        if not isinstance(
+            self.metadata,
+            dict,
+        ):
+            raise ValueError(
+                "Le fichier index.pkl ne contient pas "
+                "un dictionnaire de métadonnées valide."
+            )
+
+        # ====================================================
+        # 5. RÉCUPÉRATION DES DOCUMENTS
+        # ====================================================
 
         self.documents = self.metadata.get(
             "documents",
             [],
         )
 
+        if not isinstance(
+            self.documents,
+            list,
+        ):
+            raise ValueError(
+                "La clé 'documents' de index.pkl "
+                "doit contenir une liste."
+            )
+
+        # ====================================================
+        # 6. MODÈLE D'EMBEDDING
+        # ====================================================
+
+        indexed_embedding_model = self.metadata.get(
+            "embedding_model"
+        )
+
         self.embedding_model_name = (
-            self.metadata.get(
-                "embedding_model",
+            indexed_embedding_model
+            or os.getenv(
+                "GEMINI_EMBEDDING_MODEL",
                 DEFAULT_EMBEDDING_MODEL,
             )
         )
 
-        # ----------------------------------------------------
-        # Vérification de cohérence
-        # ----------------------------------------------------
+        # ====================================================
+        # 7. VÉRIFICATION DE COHÉRENCE FAISS
+        # ====================================================
 
         if len(self.documents) != self.index.ntotal:
-
             raise ValueError(
                 "Incohérence entre l'index FAISS "
                 "et les documents associés : "
@@ -144,9 +192,9 @@ class RAGService:
                 f"{len(self.documents)} documents."
             )
 
-        # ----------------------------------------------------
-        # Modèle d'embedding
-        # ----------------------------------------------------
+        # ====================================================
+        # 8. INITIALISATION DU MODÈLE D'EMBEDDING
+        # ====================================================
 
         print(
             "[RAG] Initialisation du modèle "
@@ -160,21 +208,30 @@ class RAGService:
             )
         )
 
-        # ----------------------------------------------------
-        # Modèle génératif
-        # ----------------------------------------------------
+        # ====================================================
+        # 9. MODÈLE LLM
+        # ====================================================
+
+        self.llm_model_name = os.getenv(
+            "GEMINI_LLM_MODEL",
+            DEFAULT_LLM_MODEL,
+        )
 
         print(
-            f"[RAG] Initialisation du LLM : "
-            f"{DEFAULT_LLM_MODEL}"
+            "[RAG] Initialisation du LLM : "
+            f"{self.llm_model_name}"
         )
 
         self.llm = ChatGoogleGenerativeAI(
-            model=DEFAULT_LLM_MODEL,
+            model=self.llm_model_name,
             temperature=TEMPERATURE,
             max_output_tokens=MAX_OUTPUT_TOKENS,
             google_api_key=self.api_key,
         )
+
+        # ====================================================
+        # 10. INFORMATIONS DE DÉMARRAGE
+        # ====================================================
 
         print(
             "[RAG] Service RAG chargé avec succès."
@@ -200,7 +257,6 @@ class RAGService:
         question: str,
         top_k: int | None = None,
     ) -> list[dict[str, Any]]:
-
         """
         Recherche les chunks les plus proches
         de la question dans FAISS.
@@ -209,7 +265,15 @@ class RAGService:
         if not question or not question.strip():
             return []
 
-        k = top_k or self.top_k
+        # ----------------------------------------------------
+        # Nombre de résultats
+        # ----------------------------------------------------
+
+        k = (
+            top_k
+            if top_k is not None
+            else self.top_k
+        )
 
         k = min(
             k,
@@ -235,30 +299,32 @@ class RAGService:
         )
 
         # ----------------------------------------------------
-        # Vérification dimension
+        # Vérification de dimension
         # ----------------------------------------------------
 
         if query_vector.shape[1] != self.index.d:
-
             raise ValueError(
                 "Dimension incompatible entre "
                 "l'embedding de la question et "
                 "l'index FAISS : "
-                f"{query_vector.shape[1]} != {self.index.d}"
+                f"embedding={query_vector.shape[1]}, "
+                f"FAISS={self.index.d}"
             )
 
         # ----------------------------------------------------
         # Recherche FAISS
         # ----------------------------------------------------
 
-        distances, indices = (
-            self.index.search(
-                query_vector,
-                k,
-            )
+        distances, indices = self.index.search(
+            query_vector,
+            k,
         )
 
-        results = []
+        results: list[dict[str, Any]] = []
+
+        # ----------------------------------------------------
+        # Conversion des résultats
+        # ----------------------------------------------------
 
         for rank, (
             distance,
@@ -281,6 +347,10 @@ class RAGService:
                 int(index)
             ]
 
+            # ------------------------------------------------
+            # Métadonnées
+            # ------------------------------------------------
+
             metadata = dict(
                 getattr(
                     document,
@@ -289,6 +359,10 @@ class RAGService:
                 )
                 or {}
             )
+
+            # ------------------------------------------------
+            # Contenu
+            # ------------------------------------------------
 
             page_content = (
                 getattr(
@@ -302,7 +376,9 @@ class RAGService:
             results.append(
                 {
                     "rank": rank,
-                    "distance": float(distance),
+                    "distance": float(
+                        distance
+                    ),
                     "content": page_content,
                     "metadata": metadata,
                 }
@@ -319,7 +395,6 @@ class RAGService:
     def _format_context(
         results: list[dict[str, Any]],
     ) -> str:
-
         """
         Transforme les chunks retrouvés en contexte
         destiné au LLM.
@@ -328,7 +403,7 @@ class RAGService:
         if not results:
             return ""
 
-        parts = []
+        parts: list[str] = []
 
         for i, result in enumerate(
             results,
@@ -340,35 +415,55 @@ class RAGService:
                 {},
             )
 
+            # ------------------------------------------------
+            # Source
+            # ------------------------------------------------
+
             source = (
                 metadata.get("source")
                 or metadata.get("file_name")
                 or "source inconnue"
             )
 
-            page = metadata.get("page")
+            # ------------------------------------------------
+            # Page
+            # ------------------------------------------------
+
+            page = metadata.get(
+                "page"
+            )
+
+            # ------------------------------------------------
+            # Contenu
+            # ------------------------------------------------
 
             content = result.get(
                 "content",
                 "",
             )
 
-            if page is not None:
+            # ------------------------------------------------
+            # Label source
+            # ------------------------------------------------
 
+            if page is not None:
                 source_label = (
                     f"{source}, page {page}"
                 )
-
             else:
-
-                source_label = str(source)
+                source_label = str(
+                    source
+                )
 
             parts.append(
-                f"[Source {i}: {source_label}]\n"
+                f"[Source {i}: "
+                f"{source_label}]\n"
                 f"{content}"
             )
 
-        return "\n\n---\n\n".join(parts)
+        return "\n\n---\n\n".join(
+            parts
+        )
 
 
     # ========================================================
@@ -379,13 +474,12 @@ class RAGService:
     def _build_sources(
         results: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-
         """
         Transforme les métadonnées FAISS en objets
         compatibles avec le schema Source du backend.
         """
 
-        sources = []
+        sources: list[dict[str, Any]] = []
 
         consulted_at = (
             datetime.now(
@@ -393,16 +487,21 @@ class RAGService:
             ).isoformat()
         )
 
-        seen = set()
+        seen: set[str] = set()
 
-        source_number = 1
-
-        for result in results:
+        for index, result in enumerate(
+            results,
+            start=1,
+        ):
 
             metadata = result.get(
                 "metadata",
                 {},
             )
+
+            # ------------------------------------------------
+            # Chemin / nom de la source
+            # ------------------------------------------------
 
             source_path = (
                 metadata.get("source")
@@ -410,22 +509,30 @@ class RAGService:
                 or "Source inconnue"
             )
 
-            source_key = str(
+            source_path_str = str(
                 source_path
             )
+
+            source_name = Path(
+                source_path_str
+            ).stem
 
             # ------------------------------------------------
             # Évite les doublons
             # ------------------------------------------------
 
+            source_key = source_path_str
+
             if source_key in seen:
                 continue
 
-            seen.add(source_key)
+            seen.add(
+                source_key
+            )
 
-            source_name = Path(
-                str(source_path)
-            ).stem
+            # ------------------------------------------------
+            # Extrait du contenu
+            # ------------------------------------------------
 
             content = (
                 result.get(
@@ -440,21 +547,28 @@ class RAGService:
             if len(content) > 500:
                 excerpt += "..."
 
+            # ------------------------------------------------
+            # Source
+            # ------------------------------------------------
+
             sources.append(
                 {
-                    "id": (
-                        f"rag-source-"
-                        f"{source_number}"
-                    ),
+                    "id": f"rag-source-{index}",
+                    "name": source_name,
                     "title": source_name,
-                    "url": metadata.get("url"),
-                    "source_type": "markdown",
+                    "url": metadata.get(
+                        "url"
+                    ),
+                    "source_type": (
+                        metadata.get(
+                            "source_type"
+                        )
+                        or "markdown"
+                    ),
                     "consulted_at": consulted_at,
                     "excerpt": excerpt,
                 }
             )
-
-            source_number += 1
 
         return sources
 
@@ -468,7 +582,6 @@ class RAGService:
         question: str,
         context: str,
     ) -> str:
-
         """
         Construit le prompt destiné au LLM.
         """
@@ -503,15 +616,11 @@ RÈGLES IMPORTANTES :
 7. Ne crée jamais une source qui n'existe pas
    dans le contexte.
 
-8. Les seules sources disponibles sont celles
-   numérotées dans le CONTEXTE DOCUMENTAIRE.
+8. Si plusieurs sources disent la même chose,
+   tu peux les regrouper dans une même citation.
 
-9. Si plusieurs sources disent la même chose,
-   tu peux citer plusieurs sources.
-
-10. Ne donne jamais de chiffre, date, salaire,
-    nom de formation ou autre information
-    qui n'apparaît pas dans le contexte.
+9. Ne donne pas une information simplement parce
+   qu'elle semble probable ou généralement connue.
 
 CONTEXTE DOCUMENTAIRE :
 
@@ -526,143 +635,7 @@ RÉPONSE :
 
 
     # ========================================================
-    # EXTRACTION ROBUSTE DE LA REPONSE GEMINI
-    # ========================================================
-
-    @staticmethod
-    def _extract_response_text(
-        response: Any,
-    ) -> str:
-
-        """
-        Extrait proprement le texte retourné par Gemini.
-
-        Selon la version de LangChain / langchain-google-genai,
-        response.content peut être :
-
-        - une simple chaîne ;
-        - une liste de blocs ;
-        - un dictionnaire ;
-        - un objet contenant un champ text.
-
-        Cette fonction normalise tous ces cas.
-        """
-
-        content = getattr(
-            response,
-            "content",
-            response,
-        )
-
-        # ----------------------------------------------------
-        # Cas 1 : chaîne simple
-        # ----------------------------------------------------
-
-        if isinstance(content, str):
-
-            return content.strip()
-
-
-        # ----------------------------------------------------
-        # Cas 2 : dictionnaire
-        # ----------------------------------------------------
-
-        if isinstance(content, dict):
-
-            if "text" in content:
-
-                return str(
-                    content["text"]
-                ).strip()
-
-            if "content" in content:
-
-                return str(
-                    content["content"]
-                ).strip()
-
-            return str(content).strip()
-
-
-        # ----------------------------------------------------
-        # Cas 3 : liste de blocs
-        # ----------------------------------------------------
-
-        if isinstance(content, list):
-
-            texts = []
-
-            for block in content:
-
-                # Dictionnaire
-                if isinstance(block, dict):
-
-                    if "text" in block:
-
-                        texts.append(
-                            str(block["text"])
-                        )
-
-                    elif "content" in block:
-
-                        texts.append(
-                            str(block["content"])
-                        )
-
-                    continue
-
-                # Objet possédant .text
-                text_value = getattr(
-                    block,
-                    "text",
-                    None,
-                )
-
-                if text_value is not None:
-
-                    texts.append(
-                        str(text_value)
-                    )
-
-                else:
-
-                    texts.append(
-                        str(block)
-                    )
-
-            return "".join(
-                texts
-            ).strip()
-
-
-        # ----------------------------------------------------
-        # Cas 4 : objet avec attribut text
-        # ----------------------------------------------------
-
-        text_value = getattr(
-            content,
-            "text",
-            None,
-        )
-
-        if text_value is not None:
-
-            return str(
-                text_value
-            ).strip()
-
-
-        # ----------------------------------------------------
-        # Fallback
-        # ----------------------------------------------------
-
-        return str(
-            content
-        ).strip()
-
-
-    # ========================================================
-    # GENERATION DE LA REPONSE
+    # GÉNÉRATION DE LA RÉPONSE
     # ========================================================
 
     def generate_answer(
@@ -670,38 +643,72 @@ RÉPONSE :
         question: str,
         results: list[dict[str, Any]],
     ) -> str:
-
         """
         Génère une réponse à partir des chunks retrouvés.
         """
 
         if not results:
-
             return (
                 "Je ne trouve pas d'information "
                 "suffisante dans les documents "
                 "consultés pour répondre à cette question."
             )
 
+        # ----------------------------------------------------
+        # Construction du contexte
+        # ----------------------------------------------------
+
         context = self._format_context(
             results
         )
+
+        # ----------------------------------------------------
+        # Construction du prompt
+        # ----------------------------------------------------
 
         prompt = self._build_prompt(
             question=question,
             context=context,
         )
 
-        response = self.llm.invoke(
-            prompt
+        # ----------------------------------------------------
+        # Appel Gemini
+        # ----------------------------------------------------
+
+        response = self.llm.invoke(prompt)
+
+        answer = self._extract_text(response)
+
+        return answer
+
+        # ----------------------------------------------------
+        # Récupération du contenu
+        # ----------------------------------------------------
+
+        content = getattr(
+            response,
+            "content",
+            "",
         )
 
-        content = self._extract_response_text(
-            response
-        )
+        if isinstance(
+            content,
+            list,
+        ):
+            content = "".join(
+                str(item)
+                for item in content
+            )
+
+        content = str(
+            content
+        ).strip()
+
+        # ----------------------------------------------------
+        # Réponse vide
+        # ----------------------------------------------------
 
         if not content:
-
             return (
                 "Je n'ai pas pu générer "
                 "une réponse à partir des "
@@ -719,33 +726,21 @@ RÉPONSE :
         self,
         question: str,
     ) -> dict[str, Any]:
-
         """
-        Pipeline :
+        Pipeline complet :
 
-        Question
-            ↓
-        Embedding Gemini
-            ↓
-        Recherche FAISS
-            ↓
-        Chunks pertinents
-            ↓
-        Construction du contexte
-            ↓
-        Gemini
-            ↓
-        Réponse + sources
+            question
+                 ↓
+            embedding
+                 ↓
+            recherche FAISS
+                 ↓
+            contexte
+                 ↓
+            Gemini
+                 ↓
+            réponse + sources
         """
-
-        if not question or not question.strip():
-
-            return {
-                "message": (
-                    "Veuillez saisir une question."
-                ),
-                "sources": [],
-            }
 
         # ----------------------------------------------------
         # Recherche
@@ -773,13 +768,50 @@ RÉPONSE :
         )
 
         # ----------------------------------------------------
-        # Réponse API
+        # Résultat
         # ----------------------------------------------------
 
         return {
-            "message": answer,
+            "answer": answer,
             "sources": sources,
+            "chunks": len(results),
         }
+    
+    def _extract_text(self, response) -> str:
+        """
+        Extrait proprement le texte depuis une réponse LangChain/Gemini.
+
+        Compatible avec :
+        - response.content = str
+        - response.content = list[dict]
+        - response.content = list contenant des blocs textuels
+        """
+
+        content = getattr(response, "content", response)
+
+        # Cas 1 : réponse déjà sous forme de texte
+        if isinstance(content, str):
+            return content.strip()
+
+        # Cas 2 : réponse sous forme de liste de blocs
+        if isinstance(content, list):
+            texts = []
+
+            for block in content:
+                if isinstance(block, str):
+                    texts.append(block)
+
+                elif isinstance(block, dict):
+                    if block.get("type") == "text":
+                        text = block.get("text")
+
+                        if isinstance(text, str):
+                            texts.append(text)
+
+            return "".join(texts).strip()
+
+        # Dernier recours
+        return str(content).strip()
 
 
 # ============================================================

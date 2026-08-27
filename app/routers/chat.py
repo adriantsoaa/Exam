@@ -1,24 +1,32 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.chat_service import chat_service
+from app.services.rag_service import rag_service
 
 
 router = APIRouter(
     prefix="/chat",
-    tags=["Chat"],
+    tags=["Chat"]
 )
 
 
-@router.post(
-    "",
-    response_model=ChatResponse,
-)
-def chat(
-    request: ChatRequest,
-) -> ChatResponse:
+@router.post("", response_model=ChatResponse)
+async def chat(request: ChatRequest):
     """
-    Endpoint principal du chatbot ORIENT'IA.
+    Pose une question au système RAG ORIENT'IA.
     """
 
-    return chat_service.process(request)
+    try:
+        result = rag_service.answer(request.message)
+
+        return ChatResponse(
+            answer=result.get("answer", ""),
+            sources=result.get("sources", []),
+            chunks=result.get("chunks", 0),
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Erreur lors du traitement de la question : {str(e)}"
+        )

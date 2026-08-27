@@ -260,19 +260,15 @@ class ChatService:
 
 
         return ChatResponse(
-            type="answer",
-            message=rag_result[
-                "message"
-            ],
-            session_id=session_id,
-            sources=rag_result[
-                "sources"
-            ],
-            recommendations=None,
-            confidence=1.0,
-            uncertainty=None,
-            missing_information=[],
-        )
+        type="answer",
+        message=rag_result["message"],
+        session_id=session_id,
+        sources=rag_result["sources"],
+        recommendations=None,
+        confidence=None,
+        uncertainty=None,
+        missing_information=[],
+    )
 
 
 # ============================================================
