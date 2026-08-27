@@ -369,7 +369,7 @@ Les fichiers questionnaire_orientia_etudiants.md et questionnaire_orientia_profe
 
 Ce document explique le fonctionnement du notebook :
 
-`ORIENTIA_analyse_entrainement_ML_FINAL.ipynb`
+`ORIENTIA_analyse_entrainement_ML_FINAL.ipynb` dans le dossier notebooks
 
 Ce notebook constitue la partie **Machine Learning** du projet ORIENT'IA. Il a pour objectif d'analyser des profils de candidats, d'entraîner plusieurs approches de classification/recommandation de parcours, de comparer leurs performances et de préparer le modèle pour son intégration dans l'assistant conversationnel.
 
@@ -1332,7 +1332,9 @@ La prochaine étape essentielle est de remplacer/compléter le holdout synthéti
 
 # Livrable 8 - Modèle entraîné / script permettant de le reproduire
 
-Le notebook (`ORIENTIA_entrainement_modele_ML.ipynb`) implémente la démarche scientifique attendue pour l'entraînement d'un modèle de recommandation de parcours d'études : EDA, nettoyage, sélection de variables, stratégie de split, modèles de référence, comparaison d'approches ML, métriques, analyse des erreurs, étude des biais, et exposition du modèle comme outil pour l'agent conversationnel.
+Le notebook (`ORIENTIA_entrainement_modele_ML.ipynb`) qui est le script permettant reproduire modèle situé dans le dossier notebooks implémente la démarche scientifique attendue pour l'entraînement d'un modèle de recommandation de parcours d'études : EDA, nettoyage, sélection de variables, stratégie de split, modèles de référence, comparaison d'approches ML, métriques, analyse des erreurs, étude des biais, et exposition du modèle comme outil pour l'agent conversationnel.
+
+Les modèles entraînés se trouvent dans le dossier models
 
 ## ⚠️ Point important
 
@@ -1396,7 +1398,7 @@ Puis exécuter les cellules dans l'ordre. Le modèle final et les encodeurs sont
 
 # Livrable 12 — Une note présentant les limites, les biais et les risques
 
-Cette note se trouve dans la section 8 du notebook `ORIENTIA_entrainement_modele_ML.ipynb` (« Étude des biais et des limites ») en explicitant les mécanismes en jeu, leurs conséquences possibles, et les actions de mitigation associées.
+Cette note se trouve dans la section 8 du notebook `ORIENTIA_entrainement_modele_ML.ipynb` (« Étude des biais et des limites ») en explicitant les mécanismes en jeu, leurs conséquences possibles, et les actions de mitigation associées. Le fichier est dans le dossier notebooks
 
 ---
 
