@@ -252,13 +252,11 @@ Ce registre doit servir de référence unique pour :
 
 # Livrable 5 - Jeu de données utilisé pour le Machine Learning
 
-Ce dossier contient le jeu de données utilisé pour entraîner le(s) modèle(s) de Machine Learning d'ORIENT'IA, ainsi que son notebook de génération.
+Ce fichier contient le jeu de données utilisé pour entraîner le(s) modèle(s) de Machine Learning d'ORIENT'IA
 
 ```
 data/
 ├── synthetic_profiles_train.csv        ← le dataset (3000 profils)
-├── ORIENTIA_generation_dataset.ipynb   ← génération reproductible (graine fixée)
-└── README.md                           ← ce fichier
 ```
 
 ## 1. Résumé
