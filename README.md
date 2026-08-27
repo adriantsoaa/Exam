@@ -1327,3 +1327,68 @@ Il permet de :
 Le résultat du modèle doit être considéré comme une **aide à l'orientation** et non comme une décision officielle d'admission.
 
 La prochaine étape essentielle est de remplacer/compléter le holdout synthétique par les **réponses réelles anonymisées de l'enquête**, puis de mesurer la généralisation du modèle.
+
+# Livrable 8 - Modèle entraîné / script permettant de le reproduire
+
+Le notebook (`ORIENTIA_entrainement_modele_ML.ipynb`) implémente la démarche scientifique attendue pour l'entraînement d'un modèle de recommandation de parcours d'études : EDA, nettoyage, sélection de variables, stratégie de split, modèles de référence, comparaison d'approches ML, métriques, analyse des erreurs, étude des biais, et exposition du modèle comme outil pour l'agent conversationnel.
+
+## ⚠️ Point important
+
+Le split train/holdout réalisé dans ce notebook reste **interne au jeu de données synthétique** (`synthetic_profiles_train.csv`, généré par un notebook précédent). Il sert à itérer rapidement pendant le hackathon, mais **ne remplace pas** le test final sur les réponses réelles de l'enquête terrain, qui doit être branché en section 8 dès qu'il est disponible.
+
+## Entrée / Sortie
+
+- **Entrée :** `./orientia_output/synthetic_profiles_train.csv`
+- **Sorties (dans `./orientia_output/`) :**
+  - `modele_orientation.joblib` — le meilleur modèle entraîné (pipeline scikit-learn complet)
+  - `encodeurs_multilabel.joblib` — les `MultiLabelBinarizer` utilisés pour les champs multi-labels
+
+## Dépendances
+
+```
+pandas, numpy, scikit-learn, matplotlib, joblib
+```
+
+## Structure du notebook
+
+1. **Catalogue de référence des parcours** — Dictionnaire `PARCOURS` décrivant les 16 archétypes de filières de l'ISPM (département, bac visés, matières fortes, compétences, intérêts, environnement de travail, débouchés). Sert à la fois de base pour la génération synthétique, de baseline "moteur de règles" (section 5) et pour les outils pédagogiques de l'agent (section 9).
+
+2. **Chargement et analyse exploratoire (EDA)** — Chargement du CSV, vérification des valeurs manquantes, distribution de la variable cible (`parcours_recommande`), histogrammes des notes, taux de profils ambigus/incomplets.
+
+3. **Nettoyage et sélection des variables**
+   - Colonnes exclues : `id_profil`, `source` (sans valeur prédictive), `score_adequation_parcours_recommande` (fuite de cible), `profil_ambigu` (métadonnée de génération, gardée pour l'analyse de biais).
+   - Features conservées : 8 notes numériques (`note_*`), variables catégorielles (`serie_bac`, `preference_professionnelle`, `environnement_travail_souhaite`), variables multi-labels encodées en multi-hot (`matieres_preferees`, `competences_declarees`, `centres_interet`, `activites_projets`).
+
+4. **Stratégie de séparation des données** — Split stratifié 75/25 sur le jeu synthétique + pipeline de prétraitement (`ColumnTransformer` : imputation + standardisation pour le numérique, imputation + one-hot pour le catégoriel, passthrough pour le multi-label).
+
+5. **Modèles de référence (baselines)**
+   - Baseline naïve : classe majoritaire (`DummyClassifier`).
+   - Baseline experte : moteur de règles sans ML, qui recalcule un score d'adéquation profil/archétype pour chacun des 16 parcours et retourne l'argmax.
+
+6. **Comparaison de deux approches ML** — Régression logistique multiclasse (linéaire, interprétable) vs Random Forest (non linéaire, capture les interactions). Métriques : accuracy, precision/recall/F1 macro, top-3 accuracy. Le meilleur modèle est sélectionné sur le F1 macro, avec rapport de classification et matrice de confusion.
+
+7. **Analyse des erreurs** — Taux d'erreur global, ventilé par profils ambigus et par score d'adéquation initial faible ; exemples concrets d'erreurs.
+
+8. **Étude des biais et des limites** — Performance par département et par série de bac (détection de biais systématiques). Rappel explicite que toute l'évaluation ci-dessus compare le modèle à un holdout synthétique issu du même générateur que le train : elle mesure la capacité du modèle à retrouver les règles du générateur, **pas** sa capacité de généralisation réelle. Emplacement réservé pour brancher les réponses de l'enquête terrain une fois gelées.
+
+9. **Intégration obligatoire : outils pour l'agent conversationnel** — Sauvegarde du modèle et des encodeurs, puis exposition de 4 fonctions-outils, chacune renvoyant un champ `source` explicite pour distinguer ce qui vient du modèle ML de ce qui vient d'une règle pédagogique :
+   - `classer_parcours(profil, top_k)` → top-k parcours par probabilité (source : `modele_ml`)
+   - `calculer_adequation(profil, code_parcours)` → score d'adéquation via règle pédagogique explicite (source : `regle_pedagogique`)
+   - `identifier_points_forts(profil)` → matières/compétences/intérêts saillants (source : `regle_pedagogique`)
+   - `analyser_profil(profil, top_k)` → outil composite combinant les trois précédents, avec avertissement sur les limites du système
+
+## Utilisation rapide
+
+```bash
+pip install pandas numpy scikit-learn matplotlib joblib
+jupyter notebook ORIENTIA_entrainement_modele_ML.ipynb
+```
+
+Puis exécuter les cellules dans l'ordre. Le modèle final et les encodeurs sont sauvegardés automatiquement dans `./orientia_output/`.
+
+## Limites à retenir
+
+- Le holdout est **synthétique** : les métriques obtenues sont optimistes et ne valent pas comme mesure de généralisation à de vrais candidats.
+- `score_adequation_parcours_recommande` ne doit jamais être utilisé comme feature (fuite de cible).
+- La baseline "règles" utilise les mêmes hypothèses que le générateur de données : sa performance est un plafond optimiste, pas une vraie mesure de qualité.
+
